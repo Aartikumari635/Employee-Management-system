@@ -11,8 +11,8 @@ public class DBConnection {
 
         try {
             String url = "jdbc:mysql://localhost:3306/employee_management";
-            String user = "root";
-            String password = "2005";
+            String user = "";
+            String password = "";
 
             Connection con = DriverManager.getConnection(
                 url, user, password
