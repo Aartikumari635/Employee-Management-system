@@ -1,0 +1,586 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .page-section { display: none; }
+        .page-section.active { display: block; }
+
+        .sidebar a {
+            display: block;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .sidebar a.active {
+            background: #263f69;
+            border-radius: 8px;
+        }
+
+        .section { margin-top: 25px; }
+
+        .section table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .section th, .section td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .section input, .section select, .section textarea {
+            padding: 10px;
+            margin: 7px 5px;
+            max-width: 100%;
+        }
+
+        .module-form {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .module-form input,
+        .module-form select,
+        .module-form textarea {
+            display: block;
+            width: 95%;
+            box-sizing: border-box;
+        }
+
+        .module-form button {
+            margin-top: 10px;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+
+        .report-card {
+            display: inline-block;
+            background: white;
+            padding: 20px;
+            margin: 10px;
+            border-radius: 10px;
+            min-width: 220px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .report-card button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .report-card button:hover {
+            background: #1d4ed8;
+        }
+
+        .module-note {
+            color: #64748b;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+    <h2>EMS</h2>
+
+    <a class="active" onclick="showSection('dashboard')">🏠 Dashboard</a>
+    <a onclick="showSection('employees')">👨‍💼 Employees</a>
+    <a onclick="showSection('departments')">🏢 Departments</a>
+    <a onclick="showSection('attendance')">📅 Attendance</a>
+    <a onclick="showSection('leave')">📝 Leave Management</a>
+    <a onclick="showSection('payroll')">💰 Payroll</a>
+    <a onclick="showSection('reports')">📊 Reports</a>
+    <a onclick="showSection('settings')">⚙ Settings</a>
+
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="page-section active">
+
+        <h1>Dashboard</h1>
+        <p>Welcome to Employee Management System!</p>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Employees</h3>
+                <h1 id="totalEmployees">0</h1>
+            </div>
+
+            <div class="card">
+                <h3>Active Employees</h3>
+                <h1 id="activeEmployees">0</h1>
+            </div>
+
+            <div class="card">
+                <h3>Departments</h3>
+                <h1 id="totalDepartments">0</h1>
+            </div>
+
+            <div class="card">
+                <h3>On Leave Today</h3>
+                <h1 id="onLeave">0</h1>
+            </div>
+
+        </div>
+
+        <div class="section">
+
+            <h2>Recent Employees</h2>
+
+            <button onclick="showSection('employees')">
+                View All Employees
+            </button>
+
+            <table id="recentEmployeesTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+        </div>
+
+        <div class="section">
+            <h2>Today's Attendance Summary</h2>
+
+            <div class="cards">
+                <div class="card">
+                    <h3>Present</h3>
+                    <h1 id="presentCount">0</h1>
+                </div>
+
+                <div class="card">
+                    <h3>Absent</h3>
+                    <h1 id="absentCount">0</h1>
+                </div>
+
+                <div class="card">
+                    <h3>Pending Leaves</h3>
+                    <h1 id="pendingLeaves">0</h1>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- EMPLOYEES -->
+    <div id="employees" class="page-section">
+
+        <h1>Employee Management</h1>
+
+        <button onclick="showEmployeeForm()">
+            + Add Employee
+        </button>
+
+        <div class="section">
+
+            <h2>All Employees</h2>
+
+            <input type="text"
+                   id="searchInput"
+                   placeholder="Search by ID or Name..."
+                   onkeyup="searchEmployee()">
+
+            <table id="employeesTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+        </div>
+
+        <div class="section module-form"
+             id="employeeForm"
+             style="display:none;">
+
+            <h2>Add New Employee</h2>
+
+            <form id="myForm">
+
+                <input type="text" id="empId"
+                       placeholder="Employee ID" required>
+
+                <input type="text" id="empName"
+                       placeholder="Employee Name" required>
+
+                <input type="email" id="empEmail"
+                       placeholder="Email" required>
+
+                <input type="tel" id="empPhone"
+                       placeholder="Phone Number" required>
+
+                <input type="text" id="empDepartment"
+                       placeholder="Department" required>
+
+                <input type="number" id="empSalary"
+                       placeholder="Salary" min="0" required>
+
+                <input type="date" id="empDate" required>
+
+                <button type="submit">Save Employee</button>
+
+                <button type="button"
+                        onclick="document.getElementById('employeeForm').style.display='none'">
+                    Cancel
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- DEPARTMENTS -->
+    <div id="departments" class="page-section">
+
+        <h1>Department Management</h1>
+
+        <div class="section module-form">
+
+            <h2>Add Department</h2>
+
+            <form id="departmentForm">
+
+                <input type="text" id="departmentId"
+                       placeholder="Department ID" required>
+
+                <input type="text" id="departmentName"
+                       placeholder="Department Name" required>
+
+                <textarea id="departmentDescription"
+                          placeholder="Department Description"></textarea>
+
+                <button type="submit">Save Department</button>
+
+            </form>
+
+        </div>
+
+        <div class="section">
+            <h2>Department List</h2>
+
+            <table id="departmentTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Department Name</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div id="attendance" class="page-section">
+
+        <h1>Attendance Management</h1>
+
+        <div class="section module-form">
+
+            <h2>Mark Attendance</h2>
+
+            <form id="attendanceForm">
+
+                <input type="number" id="attendanceEmpId"
+                       placeholder="Employee ID" required>
+
+                <input type="date" id="attendanceDate" required>
+
+                <select id="attendanceStatus" required>
+                    <option value="">Select Status</option>
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                    <option value="Half Day">Half Day</option>
+                </select>
+
+                <button type="submit">Save Attendance</button>
+
+            </form>
+
+        </div>
+
+        <div class="section">
+            <h2>Attendance Records</h2>
+
+            <table id="attendanceTable">
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Date</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- LEAVE MANAGEMENT -->
+    <div id="leave" class="page-section">
+
+        <h1>Leave Management</h1>
+
+        <div class="section module-form">
+
+            <h2>Apply for Leave</h2>
+
+            <form id="leaveForm">
+
+                <input type="number" id="leaveEmpId"
+                       placeholder="Employee ID" required>
+
+                <select id="leaveType" required>
+                    <option value="">Select Leave Type</option>
+                    <option value="Casual Leave">Casual Leave</option>
+                    <option value="Sick Leave">Sick Leave</option>
+                    <option value="Annual Leave">Annual Leave</option>
+                </select>
+
+                <label>From Date</label>
+                <input type="date" id="leaveFrom" required>
+
+                <label>To Date</label>
+                <input type="date" id="leaveTo" required>
+
+                <textarea id="leaveReason"
+                          placeholder="Leave Reason" required></textarea>
+
+                <button type="submit">Apply Leave</button>
+
+            </form>
+
+        </div>
+
+        <div class="section">
+
+            <h2>Leave Applications</h2>
+
+            <table id="leaveTable">
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Leave Type</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- PAYROLL -->
+    <div id="payroll" class="page-section">
+
+        <h1>Payroll Management</h1>
+
+        <div class="section module-form">
+
+            <h2>Add Salary Record</h2>
+
+            <form id="payrollForm">
+
+                <input type="number" id="payrollEmpId"
+                       placeholder="Employee ID" required>
+
+                <input type="month" id="salaryMonth" required>
+
+                <input type="number" id="basicSalary"
+                       placeholder="Basic Salary" min="0" required>
+
+                <input type="number" id="deductions"
+                       placeholder="Deductions" min="0" value="0" required>
+
+                <select id="paymentStatus" required>
+                    <option value="">Payment Status</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Pending">Pending</option>
+                </select>
+
+                <button type="submit">Save Salary</button>
+
+            </form>
+
+        </div>
+
+        <div class="section">
+
+            <h2>Salary Records</h2>
+
+            <table id="payrollTable">
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Month</th>
+                        <th>Basic Salary</th>
+                        <th>Deductions</th>
+                        <th>Net Salary</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- REPORTS -->
+    <div id="reports" class="page-section">
+
+        <h1>Reports Management</h1>
+        <p>Download your EMS reports in CSV format.</p>
+
+        <div class="report-card">
+            <h3>Employee Report</h3>
+            <p>Download all employee records.</p>
+            <button type="button"
+                    onclick="downloadReport('employees')">
+                Download Employee Report
+            </button>
+        </div>
+
+        <div class="report-card">
+            <h3>Attendance Report</h3>
+            <p>Download attendance records.</p>
+            <button type="button"
+                    onclick="downloadReport('attendance')">
+                Download Attendance Report
+            </button>
+        </div>
+
+        <div class="report-card">
+            <h3>Leave Report</h3>
+            <p>Download leave applications.</p>
+            <button type="button"
+                    onclick="downloadReport('leaves')">
+                Download Leave Report
+            </button>
+        </div>
+
+        <div class="report-card">
+            <h3>Payroll Report</h3>
+            <p>Download monthly salary records.</p>
+            <button type="button"
+                    onclick="downloadReport('payroll')">
+                Download Payroll Report
+            </button>
+        </div>
+
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="settings" class="page-section">
+
+        <h1>Settings</h1>
+
+        <div class="section module-form">
+
+            <h2>System Settings</h2>
+
+            <form id="settingsForm">
+
+                <label>Company Name</label>
+                <input type="text" id="companyName"
+                       placeholder="Company Name">
+
+                <label>Admin Name</label>
+                <input type="text" id="adminName"
+                       placeholder="Admin Name">
+
+                <label>Admin Email</label>
+                <input type="email" id="adminEmail"
+                       placeholder="Admin Email">
+
+                <button type="submit">Save Settings</button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="javascript.js"></script>
+
+<script>
+    // SIDEBAR NAVIGATION
+    function showSection(sectionId) {
+
+        document.querySelectorAll(".page-section").forEach(section => {
+            section.classList.remove("active");
+        });
+
+        document.getElementById(sectionId).classList.add("active");
+
+        document.querySelectorAll(".sidebar a").forEach(link => {
+            link.classList.remove("active");
+        });
+
+        const links = document.querySelectorAll(".sidebar a");
+
+        const sectionNames = [
+            "dashboard", "employees", "departments",
+            "attendance", "leave", "payroll",
+            "reports", "settings"
+        ];
+
+        const index = sectionNames.indexOf(sectionId);
+
+        if (index !== -1) {
+            links[index].classList.add("active");
+        }
+
+        window.scrollTo(0, 0);
+    }
+</script>
+
+</body>
+</html>
