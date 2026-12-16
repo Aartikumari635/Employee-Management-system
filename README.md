@@ -27,5 +27,5 @@ MySQL database: `employee_management`
 - style.css - Styling
 - javascript.js - Frontend functionality
 
-## Author
+## Developed By
 Aarti Kumari
